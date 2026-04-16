@@ -4,20 +4,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
-# System deps for scientific/python packages
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential curl && \
-    rm -rf /var/lib/apt/lists/*
+COPY . .
 
-COPY pyproject.toml /app/pyproject.toml
 RUN python -m pip install --upgrade pip && \
-    pip install -e .
+    pip install --no-cache-dir -e .
 
-COPY src /app/src
+ENV PYTHONPATH=/app/src
 
 EXPOSE 8090
 
-CMD ["uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8090"]
-
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8090"]
